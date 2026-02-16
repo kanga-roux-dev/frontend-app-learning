@@ -23,10 +23,10 @@ const SidebarProvider = ({
   const shouldDisplayFullScreen = useWindowSize().width < breakpoints.extraLarge.minWidth;
   const shouldDisplaySidebarOpen = useWindowSize().width > breakpoints.extraLarge.minWidth;
   const query = new URLSearchParams(window.location.search);
-  const isInitiallySidebarOpen = shouldDisplaySidebarOpen || query.get('sidebar') === 'true';
+  const isSidebarExplicitlyRequested = query.get('sidebar') === 'true';
 
-  let initialSidebar = shouldDisplayFullScreen ? getLocalStorage(`sidebar.${courseId}`) : null;
-  if (!shouldDisplayFullScreen && isInitiallySidebarOpen) {
+  let initialSidebar = getLocalStorage(`sidebar.${courseId}`) || null;
+  if (!initialSidebar && isSidebarExplicitlyRequested) {
     initialSidebar = isUnitHasDiscussionTopics
       ? SIDEBARS[discussionsSidebar.ID].ID
       : verifiedMode && SIDEBARS[notificationsSidebar.ID].ID;
@@ -36,16 +36,10 @@ const SidebarProvider = ({
   const [upgradeNotificationCurrentState, setUpgradeNotificationCurrentState] = useState(getLocalStorage(`upgradeNotificationCurrentState.${courseId}`));
 
   useEffect(() => {
-    if (initialSidebar && currentSidebar !== initialSidebar) {
+    if (isSidebarExplicitlyRequested && initialSidebar && currentSidebar !== initialSidebar) {
       setCurrentSidebar(initialSidebar);
     }
   }, [unitId, topic]);
-
-  useEffect(() => {
-    if (initialSidebar) {
-      setCurrentSidebar(initialSidebar);
-    }
-  }, [shouldDisplaySidebarOpen]);
 
   const onNotificationSeen = useCallback(() => {
     setNotificationStatus('inactive');

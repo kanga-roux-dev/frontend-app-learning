@@ -29,13 +29,11 @@ const SidebarProvider: React.FC<Props> = ({
   const shouldDisplayFullScreen = windowWidth < breakpoints.large.minWidth!;
   const shouldDisplaySidebarOpen = windowWidth > breakpoints.medium.minWidth!;
   const query = new URLSearchParams(window.location.search);
-  const isInitiallySidebarOpen = shouldDisplaySidebarOpen || query.get('sidebar') === 'true';
+  const isSidebarExplicitlyRequested = query.get('sidebar') === 'true';
   const sidebarKey = `sidebar.${courseId}`;
 
-  let initialSidebar = shouldDisplayFullScreen && sidebarKey in localStorage ? getLocalStorage(sidebarKey)
-    : SIDEBARS.DISCUSSIONS_NOTIFICATIONS.ID;
-
-  if (!shouldDisplayFullScreen && isInitiallySidebarOpen) {
+  let initialSidebar = getLocalStorage(sidebarKey) || null;
+  if (!initialSidebar && isSidebarExplicitlyRequested) {
     initialSidebar = SIDEBARS.DISCUSSIONS_NOTIFICATIONS.ID;
   }
   const [currentSidebar, setCurrentSidebar] = useState(initialSidebar);
@@ -58,7 +56,7 @@ const SidebarProvider: React.FC<Props> = ({
     window.sessionStorage.setItem(`notificationTrayStatus.${courseId}`, 'open');
     setHideDiscussionbar(!isDiscussionbarAvailable);
     setHideNotificationbar(!isNotificationbarAvailable);
-    if (initialSidebar && currentSidebar !== initialSidebar) {
+    if (isSidebarExplicitlyRequested && initialSidebar && currentSidebar !== initialSidebar) {
       setCurrentSidebar(SIDEBARS.DISCUSSIONS_NOTIFICATIONS.ID);
     }
   }, [unitId, topic]);
@@ -68,10 +66,6 @@ const SidebarProvider: React.FC<Props> = ({
       setCurrentSidebar(null);
     }
   }, [hideDiscussionbar, hideNotificationbar]);
-
-  useEffect(() => {
-    setCurrentSidebar(initialSidebar);
-  }, [shouldDisplaySidebarOpen, initialSidebar]);
 
   const handleWidgetToggle = useCallback((widgetId, sidebarId) => {
     setHideDiscussionbar(prevWidgetId => (widgetId === WIDGETS.DISCUSSIONS ? true : prevWidgetId));
